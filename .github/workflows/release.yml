@@ -1,0 +1,117 @@
+name: Build & Release (Windows)
+
+# Change app/ (version in app/VERSION) or push a tag like v3.0.0  ->  builds the Windows app, runs the self-test,
+# makes TIS_OCR_Pro_Setup.exe + TIS_OCR_Pro_Portable.zip and publishes a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['app/**', 'installer/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, e.g. 3.0.1'
+        required: true
+        default: '3.0.0'
+      publish:
+        description: 'Publish as a GitHub Release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TESS_URL: https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Version number
+        run: |
+          $v = "${{ github.ref_name }}"
+          if ($v -notmatch '^v\d') { $v = if ('${{ inputs.version }}') { 'v${{ inputs.version }}' } else { 'v' + (Get-Content app\VERSION -Raw).Trim() } }
+          "VERSION=$($v.TrimStart('v'))" >> $env:GITHUB_ENV
+
+      - name: Python libraries
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt "pymupdf>=1.24,<1.27" pyinstaller
+
+      - name: Tesseract OCR + high-accuracy Bangla/English models
+        run: |
+          Invoke-WebRequest $env:TESS_URL -OutFile tess_setup.exe
+          Start-Process .\tess_setup.exe -ArgumentList '/S', '/D=C:\Tesseract-OCR' -Wait
+          if (!(Test-Path C:\Tesseract-OCR\tesseract.exe)) { throw 'Tesseract install failed' }
+          foreach ($l in 'ben', 'eng', 'osd') {
+            Invoke-WebRequest "https://github.com/tesseract-ocr/tessdata_best/raw/main/$l.traineddata" -OutFile "C:\Tesseract-OCR\tessdata\$l.traineddata"
+          }
+          C:\Tesseract-OCR\tesseract.exe --list-langs
+
+      - name: Build TIS_OCR_Pro.exe
+        working-directory: app
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name TIS_OCR_Pro --icon assets/app.ico `
+            --add-data "assets;assets" --collect-all tkinterdnd2 `
+            --hidden-import ocr_engine --hidden-import pdf_tools --hidden-import gui_tools TIS_OCR_Pro.py
+
+      - name: Assemble portable folder
+        run: |
+          $out = 'TIS_OCR_Pro_Portable'
+          Copy-Item app\dist\TIS_OCR_Pro $out -Recurse
+          Copy-Item C:\Tesseract-OCR "$out\Tesseract-OCR" -Recurse
+          Remove-Item "$out\Tesseract-OCR\unins000.*" -ErrorAction SilentlyContinue
+          Copy-Item app\README_Bangla.txt, app\Create_Desktop_Shortcut.bat, LICENSE, THIRD_PARTY_NOTICES.md $out
+          try { Invoke-WebRequest https://www.gnu.org/licenses/agpl-3.0.txt -OutFile "$out\LICENSE-AGPL-3.0.txt" } catch { Write-Warning $_ }
+
+      - name: Self-test (OCR + all PDF tools)
+        run: |
+          Start-Process -Wait -FilePath 'TIS_OCR_Pro_Portable\TIS_OCR_Pro.exe' -ArgumentList '--selftest', "$env:RUNNER_TEMP\selftest"
+          $r = Get-Content "$env:RUNNER_TEMP\selftest\selftest_report.txt" -Raw -Encoding utf8
+          Write-Output $r
+          if ($r -notmatch 'PyMuPDF=yes') { throw 'PyMuPDF is missing from the package' }
+          if ($r -notmatch 'OK\s+pdf2word') { throw 'Bangla/English OCR self-test failed' }
+          if ($r -notmatch 'OK\s+watermark') { throw 'PDF tools self-test failed' }
+
+      - name: Portable ZIP
+        run: |
+          New-Item -ItemType Directory release -Force | Out-Null
+          7z a -tzip -mx=7 release\TIS_OCR_Pro_Portable.zip TIS_OCR_Pro_Portable | Out-Null
+          Get-Item release\TIS_OCR_Pro_Portable.zip
+
+      - name: Installer (Inno Setup)
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$env:VERSION" "/DSrcDir=$PWD\TIS_OCR_Pro_Portable" installer\TIS_OCR_Pro.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+          Get-Item release\TIS_OCR_Pro_Setup.exe
+
+      - name: Keep build as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIS_OCR_Pro_${{ env.VERSION }}
+          path: release/*
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' || inputs.publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: TIS OCR Pro v${{ env.VERSION }}
+          make_latest: true
+          body_path: .github/release_body.md
+          files: |
+            release/TIS_OCR_Pro_Setup.exe
+            release/TIS_OCR_Pro_Portable.zip
