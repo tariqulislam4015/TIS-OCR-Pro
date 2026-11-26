@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIS OCR Pro — অনলাইন ও অফলাইন বাংলা-English OCR এবং PDF টুলস</title>
+<meta name="description" content="বিনামূল্যে বাংলা ও English OCR, Word/ছবি থেকে PDF, PDF জোড়া, ভাগ, ছোট করা, ওয়াটারমার্ক, পৃষ্ঠা নম্বরসহ ৩০টি PDF টুল। Browser-এ সরাসরি চালান বা Windows-এর জন্য ডাউনলোড করুন। — TIS Academy">
+<meta property="og:title" content="TIS OCR Pro — বাংলা ও English OCR + PDF টুলস">
+<meta property="og:description" content="Browser-এ সরাসরি চালান বা Windows-এর জন্য ফ্রি ডাউনলোড করুন। ফাইল কোথাও আপলোড হয় না।">
+<meta property="og:image" content="https://tariqulislam4015.github.io/TIS-OCR-Pro/assets/logo_256.png">
+<meta name="theme-color" content="#0b3d2a">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo_64.png" alt="">TIS OCR Pro</a>
+    <div class="links">
+      <a href="#app">Live টুল</a>
+      <a href="#download">ডাউনলোড</a>
+      <a href="#features">ফিচার</a>
+      <a href="#developer">ডেভেলপার</a>
+      <a href="https://github.com/tariqulislam4015/TIS-OCR-Pro" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="scan"></div>
+  <div class="wrap">
+    <div>
+      <h1>বাংলা ও English <span>OCR</span><br>+ ৩০টি PDF টুল</h1>
+      <p class="lead">স্ক্যান করা PDF বা ছবি থেকে লেখা বের করুন, Word বা ছবিকে PDF বানান, PDF জোড়া, ভাগ, ছোট করুন, ওয়াটারমার্ক ও পৃষ্ঠা নম্বর দিন। সরাসরি browser-এ, অথবা Windows-এ সম্পূর্ণ অফলাইনে।</p>
+      <div class="badges"><span>✔ বিনামূল্যে</span><span>✔ BV · EV · BV+EV</span><span>✔ ফাইল আপলোড হয় না</span><span>✔ Windows অফলাইন</span></div>
+      <div class="cta">
+        <a class="btn live" href="#app">🚀 অনলাইনে চালান (Live)</a>
+        <a class="btn green" href="https://github.com/tariqulislam4015/TIS-OCR-Pro/releases/latest/download/TIS_OCR_Pro_Setup.exe">⬇ Installer</a>
+        <a class="btn ghost" href="https://github.com/tariqulislam4015/TIS-OCR-Pro/releases/latest/download/TIS_OCR_Pro_Portable.zip">⬇ Portable</a>
+      </div>
+    </div>
+    <img class="shot" src="screenshots/pdf_tools_tab.jpg" alt="TIS OCR Pro Windows app">
+  </div>
+</header>
+
+<!-- ============================ LIVE APP ============================ -->
+<section id="app">
+  <div class="wrap">
+    <h2>🚀 অনলাইন টুল (Live)</h2>
+    <p class="sub">কিছু ইনস্টল করতে হবে না। আপনার ফাইল আপনার কম্পিউটারের browser-এই প্রসেস হয়, কোনো সার্ভারে যায় না।</p>
+    <div class="tabs">
+      <button class="tab on" data-tab="ocr">🔍 OCR — বাংলা ও English</button>
+      <button class="tab" data-tab="tools">🧰 PDF টুলস</button>
+    </div>
+
+    <div class="card panel on" id="tab-ocr">
+      <div class="privacy">🔒 ফাইল কোথাও আপলোড হয় না। প্রথমবার ভাষার মডেল (প্রায় ১৫ MB) নামতে একটু সময় লাগে।</div>
+      <div class="drop" id="ocrDrop"><b>PDF বা ছবি এখানে টেনে আনুন</b><small>অথবা ক্লিক করে বাছাই করুন — PDF, JPG, PNG, WEBP, BMP</small>
+        <input type="file" id="ocrInput" class="sr" multiple accept=".pdf,image/*"></div>
+      <ul class="filelist" id="ocrFiles"></ul>
+      <div class="modes" id="modes">
+        <div class="mode" data-mode="ben"><b>BV</b><small>শুধু বাংলা</small></div>
+        <div class="mode" data-mode="eng"><b>EV</b><small>Only English</small></div>
+        <div class="mode on" data-mode="ben+eng"><b>BV+EV</b><small>বাংলা + English একসাথে</small></div>
+      </div>
+      <div class="row">
+        <label>মান:</label>
+        <select id="ocrQuality"><option value="2.2">দ্রুত</option><option value="3.2" selected>নির্ভুল (প্রস্তাবিত)</option><option value="4.2">সর্বোচ্চ নির্ভুল (ধীর)</option></select>
+        <label>পেজ:</label><input type="text" id="ocrPages" placeholder="খালি = সব, যেমন 1-3,7" size="16">
+      </div>
+      <div class="row">
+        <button class="btn green" id="ocrStart">▶ OCR শুরু করুন</button>
+        <button class="btn light small" id="ocrCancel" disabled>■ বাতিল</button>
+      </div>
+      <div class="progress"><div id="ocrBar"></div></div>
+      <div class="status" id="ocrStatus">প্রস্তুত</div>
+      <div id="ocrResult" hidden>
+        <textarea class="out" id="ocrText" spellcheck="false"></textarea>
+        <div class="results">
+          <button class="btn green small" id="dlPdf">⬇ Searchable PDF</button>
+          <button class="btn light small" id="dlDoc">⬇ Word (.doc)</button>
+          <button class="btn light small" id="dlTxt">⬇ Text (.txt)</button>
+          <button class="btn light small" id="copyTxt">📋 কপি</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel" id="tab-tools">
+      <div class="privacy">🔒 সব কাজ আপনার browser-এ হয়। পাসওয়ার্ড দেওয়ার মতো কিছু টুল শুধু Windows ভার্সনে আছে।</div>
+      <div class="tools-layout">
+        <div class="toollist" id="toolList"></div>
+        <div class="tform" id="toolForm"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DOWNLOAD ============================ -->
+<section id="download" style="background:#e9f3ee">
+  <div class="wrap">
+    <h2>⬇ Windows-এর জন্য ডাউনলোড</h2>
+    <p class="sub">Windows ভার্সন সম্পূর্ণ অফলাইনে চলে। বড় ফাইলেও দ্রুত, কারণ কম্পিউটারের সব CPU core একসাথে কাজ করে।</p>
+    <div class="dl">
+      <div class="card dlcard"><div class="tag">প্রস্তাবিত</div>
+        <h3>🧩 Installer (.exe)</h3>
+        <p>সাধারণ সফটওয়্যারের মতো ইনস্টল হয়। Start Menu আর Desktop-এ শর্টকাট তৈরি হয়, পরে আনইনস্টলও করা যায়।</p>
+        <ul><li>Admin অনুমতি লাগে না</li><li>Windows 10 / 11 (64-bit)</li></ul>
+        <a class="btn green" href="https://github.com/tariqulislam4015/TIS-OCR-Pro/releases/latest/download/TIS_OCR_Pro_Setup.exe">⬇ Installer ডাউনলোড</a>
+      </div>
+      <div class="card dlcard">
+        <h3>📦 Portable (.zip)</h3>
+        <p>ইনস্টল ছাড়াই চলে। Unzip করে <b>TIS_OCR_Pro.exe</b> চালান। পেনড্রাইভে রেখেও যেকোনো PC-তে চালানো যায়।</p>
+        <ul><li>কিছু ইনস্টল করতে হয় না</li><li>Windows 10 / 11 (64-bit)</li></ul>
+        <a class="btn light" href="https://github.com/tariqulislam4015/TIS-OCR-Pro/releases/latest/download/TIS_OCR_Pro_Portable.zip">⬇ Portable ডাউনলোড</a>
+      </div>
+    </div>
+    <div class="ver" id="verInfo">সব ভার্সন: <a href="https://github.com/tariqulislam4015/TIS-OCR-Pro/releases" target="_blank" rel="noopener">GitHub Releases</a></div>
+    <table class="cmp">
+      <tr><th>সুবিধা</th><th>অনলাইন (Live)</th><th>Windows ভার্সন</th></tr>
+      <tr><td>বাংলা ও English OCR (BV / EV / BV+EV)</td><td>✔</td><td>✔ আরও নির্ভুল (best মডেল)</td></tr>
+      <tr><td>ইন্টারনেট ছাড়া চলে</td><td>—</td><td>✔</td></tr>
+      <tr><td>Searchable PDF, Text</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Word ফাইলে টেবিল ও ছবিসহ</td><td>শুধু লেখা</td><td>✔</td></tr>
+      <tr><td>Word / ছবি → PDF</td><td>✔</td><td>✔ Office থাকলে হুবহু লেআউট</td></tr>
+      <tr><td>PDF জোড়া, ভাগ, ঘোরানো, সাজানো, মুছা</td><td>✔</td><td>✔</td></tr>
+      <tr><td>ওয়াটারমার্ক, পৃষ্ঠা নম্বর, হেডার-ফুটার, স্বাক্ষর</td><td>✔</td><td>✔</td></tr>
+      <tr><td>PDF ছোট করা</td><td>পেজ ছবি হয়ে যায়</td><td>✔ লেখা ঠিক থাকে</td></tr>
+      <tr><td>পাসওয়ার্ড দেওয়া ও সরানো, মেরামত, ফর্ম ফ্ল্যাট</td><td>—</td><td>✔</td></tr>
+      <tr><td>একসাথে অনেক ফাইল, পুরো ফোল্ডার</td><td>কয়েকটি</td><td>✔</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================ FEATURES ============================ -->
+<section id="features">
+  <div class="wrap">
+    <h2>✨ কী কী করা যায়</h2>
+    <p class="sub">PDF24-এর মতো সব দরকারি কাজ এক জায়গায়, বাংলায় সাজানো।</p>
+    <div class="features" id="featureGrid"></div>
+  </div>
+</section>
+
+<!-- ============================ DEVELOPER ============================ -->
+<section id="developer" class="dev">
+  <div class="wrap devcard fade" id="devCard">
+    <div class="photo"><img src="assets/profile.png" alt="তারিকুল ইসলাম (সুমন)"></div>
+    <div>
+      <p class="devname">তারিকুল ইসলাম (সুমন)</p>
+      <div class="degree">______Msc Mathematics______</div>
+      <a class="channel" href="https://www.youtube.com/@tis.academy24" target="_blank" rel="noopener">
+        <img src="assets/tis_academy.png" alt=""><span><b>TIS Academy</b><br><small style="color:#9fd8b8">YouTube Channel</small></span></a>
+      <div class="slinks">
+        <a class="yt" href="https://www.youtube.com/@tis.academy24" target="_blank" rel="noopener"><img src="assets/yt.png" alt="YouTube">https://www.youtube.com/@tis.academy24</a>
+        <a class="fb" href="https://www.facebook.com/tariqul.islam.422531/" target="_blank" rel="noopener"><img src="assets/fb.png" alt="Facebook">https://www.facebook.com/tariqul.islam.422531/</a>
+        <a class="wa" href="https://wa.me/8801755489719" target="_blank" rel="noopener"><img src="assets/wa.png" alt="WhatsApp">https://wa.me/8801755489719</a>
+        <a class="gh" href="https://github.com/tariqulislam4015" target="_blank" rel="noopener"><img src="assets/gh.png" alt="GitHub">https://github.com/tariqulislam4015</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 <a href="https://www.youtube.com/@tis.academy24" target="_blank" rel="noopener">TIS Academy</a> — Teach Idea For Success ·
+  <a href="https://github.com/tariqulislam4015/TIS-OCR-Pro" target="_blank" rel="noopener">Source code</a> ·
+  OCR: Tesseract · PDF: pdf-lib, PDF.js
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

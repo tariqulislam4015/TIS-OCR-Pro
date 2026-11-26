@@ -1,0 +1,15 @@
+# build output
+_build/
+app/build/
+app/dist/
+*.spec
+release/
+TIS_OCR_Pro_Portable/
+TIS_OCR_Pro_Portable.zip
+Tesseract-OCR/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+PUSH_TO_GITHUB.bat
