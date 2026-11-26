@@ -21,6 +21,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: windows-release
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -49,29 +53,27 @@ jobs:
           pip install -r app/requirements.txt "pymupdf>=1.24,<1.27" pyinstaller
 
       - name: Tesseract OCR + high-accuracy Bangla/English models
+        timeout-minutes: 20
         run: |
           $tess = 'C:\Tesseract-OCR\tesseract.exe'
-          try {
+          choco install tesseract -y --no-progress --limit-output
+          $src = 'C:\Program Files\Tesseract-OCR'
+          if (Test-Path "$src\tesseract.exe") {
+            Copy-Item $src 'C:\Tesseract-OCR' -Recurse -Force
+          } else {
+            Write-Output 'Chocolatey did not install Tesseract - extracting the official installer with 7-Zip instead'
             Invoke-WebRequest $env:TESS_URL -OutFile tess_setup.exe
-            Start-Process .\tess_setup.exe -ArgumentList '/S', '/D=C:\Tesseract-OCR' -Wait
-          } catch { Write-Warning "direct download/install failed: $_" }
-          # the NSIS installer can re-launch itself: wait until it has really finished
-          for ($i = 0; $i -lt 60 -and !(Test-Path $tess); $i++) { Start-Sleep 5 }
-          Get-Process tess_setup, Au_ -ErrorAction SilentlyContinue | Wait-Process -Timeout 300 -ErrorAction SilentlyContinue
-          if (!(Test-Path $tess)) {
-            Write-Output 'Falling back to Chocolatey tesseract package'
-            choco install tesseract -y --no-progress | Out-Null
-            if (Test-Path 'C:\Program Files\Tesseract-OCR\tesseract.exe') {
-              Copy-Item 'C:\Program Files\Tesseract-OCR' 'C:\Tesseract-OCR' -Recurse -Force
-            }
+            7z x tess_setup.exe -o"C:\Tesseract-OCR" -y | Out-Null
+            Remove-Item 'C:\Tesseract-OCR\$PLUGINSDIR' -Recurse -Force -ErrorAction SilentlyContinue
           }
-          if (!(Test-Path $tess)) { throw 'Tesseract install failed' }
-          Start-Sleep 5
-          Get-ChildItem C:\Tesseract-OCR | Select-Object -First 15 | Format-Table Name, Length
+          if (!(Test-Path $tess)) { Get-ChildItem C:\Tesseract-OCR -Recurse -Depth 1 | Select-Object -First 40 FullName; throw 'Tesseract not found' }
+          New-Item -ItemType Directory 'C:\Tesseract-OCR\tessdata' -Force | Out-Null
           foreach ($l in 'ben', 'eng', 'osd') {
             Invoke-WebRequest "https://github.com/tesseract-ocr/tessdata_best/raw/main/$l.traineddata" -OutFile "C:\Tesseract-OCR\tessdata\$l.traineddata"
           }
-          C:\Tesseract-OCR\tesseract.exe --list-langs
+          if (!(Test-Path 'C:\Tesseract-OCR\tessdata\configs')) { throw 'tessdata\configs missing' }
+          & $tess --version
+          & $tess --list-langs --tessdata-dir 'C:\Tesseract-OCR\tessdata'
 
       - name: Build TIS_OCR_Pro.exe
         working-directory: app
