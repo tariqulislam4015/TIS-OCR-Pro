@@ -13,3 +13,4 @@ __pycache__/
 .venv/
 venv/
 PUSH_TO_GITHUB.bat
+PUSH_*.bat

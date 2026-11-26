@@ -50,9 +50,24 @@ jobs:
 
       - name: Tesseract OCR + high-accuracy Bangla/English models
         run: |
-          Invoke-WebRequest $env:TESS_URL -OutFile tess_setup.exe
-          Start-Process .\tess_setup.exe -ArgumentList '/S', '/D=C:\Tesseract-OCR' -Wait
-          if (!(Test-Path C:\Tesseract-OCR\tesseract.exe)) { throw 'Tesseract install failed' }
+          $tess = 'C:\Tesseract-OCR\tesseract.exe'
+          try {
+            Invoke-WebRequest $env:TESS_URL -OutFile tess_setup.exe
+            Start-Process .\tess_setup.exe -ArgumentList '/S', '/D=C:\Tesseract-OCR' -Wait
+          } catch { Write-Warning "direct download/install failed: $_" }
+          # the NSIS installer can re-launch itself: wait until it has really finished
+          for ($i = 0; $i -lt 60 -and !(Test-Path $tess); $i++) { Start-Sleep 5 }
+          Get-Process tess_setup, Au_ -ErrorAction SilentlyContinue | Wait-Process -Timeout 300 -ErrorAction SilentlyContinue
+          if (!(Test-Path $tess)) {
+            Write-Output 'Falling back to Chocolatey tesseract package'
+            choco install tesseract -y --no-progress | Out-Null
+            if (Test-Path 'C:\Program Files\Tesseract-OCR\tesseract.exe') {
+              Copy-Item 'C:\Program Files\Tesseract-OCR' 'C:\Tesseract-OCR' -Recurse -Force
+            }
+          }
+          if (!(Test-Path $tess)) { throw 'Tesseract install failed' }
+          Start-Sleep 5
+          Get-ChildItem C:\Tesseract-OCR | Select-Object -First 15 | Format-Table Name, Length
           foreach ($l in 'ben', 'eng', 'osd') {
             Invoke-WebRequest "https://github.com/tesseract-ocr/tessdata_best/raw/main/$l.traineddata" -OutFile "C:\Tesseract-OCR\tessdata\$l.traineddata"
           }
